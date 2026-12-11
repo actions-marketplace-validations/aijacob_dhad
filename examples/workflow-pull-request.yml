@@ -1,0 +1,23 @@
+# Check the built Arabic pages on every pull request.
+name: dhad
+on: [pull_request]
+jobs:
+  arabic:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci && npm run build
+      - uses: aijacob/dhad@v1.0.0
+        with:
+          targets: dist/ar
+          root: dist
+          fail-on: high
+          report: dhad-report.html
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: dhad-report
+          path: dhad-report.html

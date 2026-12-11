@@ -1,0 +1,88 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node: [20, 22, 24]
+        exclude:
+          - os: windows-latest
+            node: 20
+          - os: macos-latest
+            node: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm test
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run lint
+
+  skill-bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: node scripts/build-skill.mjs
+      - name: The bundle runs on its own
+        run: |
+          mkdir /tmp/skill && cd /tmp/skill && unzip -q "$GITHUB_WORKSPACE/dist/dhad-skill.zip"
+          node dhad/scripts/dhad.js "$GITHUB_WORKSPACE/test/fixtures/good-ar.html" --min-score 100
+          node dhad/scripts/dhad.js explain DH-D01 > /dev/null
+
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the clean fixture with the action itself
+        id: clean
+        uses: ./
+        with:
+          targets: test/fixtures/good-ar.html
+          min-score: '100'
+          fail-on: low
+          report: dhad-report.html
+          badge: dhad-badge.svg
+      - name: Outputs are set
+        run: |
+          test "${{ steps.clean.outputs.score }}" = "100"
+          test "${{ steps.clean.outputs.grade }}" = "A"
+          grep -q 'dhad: 100 A' dhad-badge.svg
+      - name: The broken fixture fails the gate
+        id: broken
+        continue-on-error: true
+        uses: ./
+        with:
+          targets: test/fixtures/broken-ar.html
+          fail-on: high
+          report: dhad.sarif
+      - name: Gate failed as expected and SARIF is valid
+        run: |
+          test "${{ steps.broken.outcome }}" = "failure"
+          node -e "const s=JSON.parse(require('fs').readFileSync('dhad.sarif','utf8'));if(s.version!=='2.1.0'||!s.runs[0].results.length)process.exit(1)"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dhad-report
+          path: dhad-report.html

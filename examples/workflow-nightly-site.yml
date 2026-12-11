@@ -1,0 +1,24 @@
+# Check the live Arabic site every night; findings go to the Security tab.
+name: dhad nightly
+on:
+  schedule:
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  security-events: write
+jobs:
+  arabic:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: aijacob/dhad@v1.0.0
+        continue-on-error: true
+        with:
+          sitemap: https://example.com/sitemap.xml
+          match: /ar/
+          limit: 30
+          report: dhad.sarif
+      - uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: dhad.sarif
+          category: dhad

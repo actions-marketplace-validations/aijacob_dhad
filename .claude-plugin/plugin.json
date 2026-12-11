@@ -1,0 +1,13 @@
+{
+  "name": "dhad",
+  "version": "1.0.0",
+  "description": "Arabic and RTL checker for websites. Finds pages that render left to right, unmirrored layouts and icons, scrambled phone numbers, broken Arabic text, untranslated strings, wrong hreflang and drift between the English and Arabic versions, then fixes the mechanical ones.",
+  "author": {
+    "name": "Athul Iyju Jacob",
+    "url": "https://athuliyjujacob.com"
+  },
+  "homepage": "https://github.com/aijacob/dhad",
+  "repository": "https://github.com/aijacob/dhad",
+  "license": "MIT",
+  "keywords": ["arabic", "rtl", "bidi", "i18n", "localization", "hreflang", "multilingual-seo", "logical-properties", "accessibility", "uae", "gcc"]
+}

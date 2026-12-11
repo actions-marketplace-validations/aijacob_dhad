@@ -1,0 +1,68 @@
+{
+  "name": "dhad-cli",
+  "version": "1.0.0",
+  "description": "Arabic and RTL checker for websites. Finds pages that render left to right, unmirrored layouts and icons, scrambled phone numbers, broken Arabic text, untranslated strings, wrong hreflang and drift between the English and Arabic versions, and fixes the mechanical ones. Zero dependencies. CLI, GitHub Action, MCP server and Claude skill.",
+  "type": "module",
+  "bin": {
+    "dhad": "bin/dhad.js"
+  },
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./pair": "./src/pair.js",
+    "./css": "./src/css.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "skills",
+    "commands",
+    ".claude-plugin",
+    ".mcp.json"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "lint": "eslint src bin test scripts && node scripts/check-hidden-chars.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "arabic",
+    "rtl",
+    "right-to-left",
+    "bidi",
+    "i18n",
+    "l10n",
+    "localization",
+    "hreflang",
+    "multilingual-seo",
+    "logical-properties",
+    "accessibility",
+    "lint",
+    "uae",
+    "gcc",
+    "claude-skill",
+    "github-action",
+    "mcp",
+    "mcp-server",
+    "claude-code-plugin",
+    "rtl-support",
+    "arabic-typography"
+  ],
+  "author": "Athul Iyju Jacob (https://athuliyjujacob.com)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aijacob/dhad.git"
+  },
+  "homepage": "https://github.com/aijacob/dhad#readme",
+  "bugs": {
+    "url": "https://github.com/aijacob/dhad/issues"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "globals": "^17.15.0"
+  }
+}

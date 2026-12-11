@@ -1,0 +1,12 @@
+- id: dhad
+  name: dhad Arabic and RTL check
+  description: Check HTML pages for RTL direction, mirroring, broken Arabic text, untranslated strings and hreflang problems.
+  entry: dhad --fail-on high --no-alternates
+  language: node
+  files: \.html?$
+- id: dhad-logical
+  name: dhad logical CSS check
+  description: Fail when CSS still uses physical left/right properties that should be logical.
+  entry: dhad logical --check
+  language: node
+  files: \.css$

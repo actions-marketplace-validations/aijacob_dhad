@@ -1,0 +1,18 @@
+{
+  "name": "dhad",
+  "description": "dhad: Arabic and RTL checker for websites",
+  "owner": {
+    "name": "Athul Iyju Jacob",
+    "url": "https://athuliyjujacob.com"
+  },
+  "plugins": [
+    {
+      "name": "dhad",
+      "source": "./",
+      "description": "Checks Arabic, RTL and bilingual pages for direction, mirroring, broken Arabic text, untranslated strings, hreflang and EN/AR drift, and applies the safe fixes. Skill, slash command and MCP server.",
+      "version": "1.0.0",
+      "category": "development",
+      "keywords": ["arabic", "rtl", "i18n", "hreflang", "localization"]
+    }
+  ]
+}

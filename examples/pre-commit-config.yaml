@@ -1,0 +1,9 @@
+# .pre-commit-config.yaml
+repos:
+  - repo: https://github.com/aijacob/dhad
+    rev: v1.0.0
+    hooks:
+      - id: dhad
+        files: ^dist/ar/.*\.html$
+      - id: dhad-logical
+        files: ^src/styles/.*\.css$

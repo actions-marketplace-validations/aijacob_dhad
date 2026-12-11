@@ -1,0 +1,122 @@
+name: dhad Arabic and RTL check
+description: Checks Arabic and bilingual pages for RTL direction, mirroring, broken Arabic text, untranslated strings, hreflang and EN/AR drift.
+author: Athul Iyju Jacob
+branding:
+  icon: globe
+  color: gray-dark
+
+inputs:
+  targets:
+    description: URLs, HTML files or folders to check, separated by spaces or new lines (for example "dist/ar/index.html https://example.com/ar/").
+    required: false
+    default: ''
+  sitemap:
+    description: Sitemap URL to take pages from.
+    required: false
+    default: ''
+  match:
+    description: With sitemap, only check URLs matching this regular expression (for example "/ar/").
+    required: false
+    default: ''
+  limit:
+    description: Max pages to take from the sitemap.
+    required: false
+    default: '20'
+  min-score:
+    description: Fail if any page scores below this (0 to 100). 0 never fails.
+    required: false
+    default: '0'
+  fail-on:
+    description: Fail on any finding at this severity or worse. One of "high", "medium", "low", or empty.
+    required: false
+    default: ''
+  ignore:
+    description: Comma-separated rule ids to skip (for example "DH-S05,DH-T09").
+    required: false
+    default: ''
+  pair:
+    description: Set to "true" to also find the other language version through hreflang and compare the two (single target only).
+    required: false
+    default: 'false'
+  alternates:
+    description: Set to "false" to skip fetching hreflang alternates.
+    required: false
+    default: 'true'
+  root:
+    description: Site root folder for stylesheets linked as "/css/x.css" when checking files.
+    required: false
+    default: ''
+  config:
+    description: Path to a dhad JSON config file. dhad.config.json is picked up automatically.
+    required: false
+    default: ''
+  render:
+    description: Set to "true" to run each page's JavaScript before checking (installs Playwright and Chromium on the runner, about a minute). Use for apps that set dir or render copy client-side.
+    required: false
+    default: 'false'
+  baseline:
+    description: Baseline file. Only findings not in it are reported and gate the build; it is written on the first run (commit it).
+    required: false
+    default: ''
+  badge:
+    description: Write an SVG score badge to this path.
+    required: false
+    default: ''
+  report:
+    description: Write a report file. Format comes from the extension (.html, .md, .json, .sarif). Use .sarif with github/codeql-action/upload-sarif.
+    required: false
+    default: ''
+
+outputs:
+  score:
+    description: Lowest score across all checked pages.
+    value: ${{ steps.dhad.outputs.score }}
+  grade:
+    description: Grade of the lowest-scoring page.
+    value: ${{ steps.dhad.outputs.grade }}
+
+runs:
+  using: composite
+  steps:
+    - id: dhad
+      shell: bash
+      env:
+        DH_TARGETS: ${{ inputs.targets }}
+        DH_SITEMAP: ${{ inputs.sitemap }}
+        DH_MATCH: ${{ inputs.match }}
+        DH_LIMIT: ${{ inputs.limit }}
+        DH_MIN: ${{ inputs.min-score }}
+        DH_FAIL_ON: ${{ inputs.fail-on }}
+        DH_IGNORE: ${{ inputs.ignore }}
+        DH_PAIR: ${{ inputs.pair }}
+        DH_ALTERNATES: ${{ inputs.alternates }}
+        DH_ROOT: ${{ inputs.root }}
+        DH_CONFIG: ${{ inputs.config }}
+        DH_REPORT: ${{ inputs.report }}
+        DH_RENDER: ${{ inputs.render }}
+        DH_BASELINE: ${{ inputs.baseline }}
+        DH_BADGE: ${{ inputs.badge }}
+      run: |
+        if [ "$DH_RENDER" = "true" ]; then
+          npm install --no-save --no-audit --no-fund --omit=dev --prefix "$GITHUB_ACTION_PATH" playwright@1 >/dev/null
+          (cd "$GITHUB_ACTION_PATH" && npx playwright install --with-deps chromium >/dev/null)
+        fi
+        args=()
+        [ -n "$DH_MIN" ] && [ "$DH_MIN" != "0" ] && args+=(--min-score "$DH_MIN")
+        [ -n "$DH_FAIL_ON" ] && args+=(--fail-on "$DH_FAIL_ON")
+        [ -n "$DH_IGNORE" ] && args+=(--ignore "$DH_IGNORE")
+        [ -n "$DH_ROOT" ] && args+=(--root "$DH_ROOT")
+        [ -n "$DH_CONFIG" ] && args+=(--config "$DH_CONFIG")
+        [ -n "$DH_REPORT" ] && args+=(--report "$DH_REPORT")
+        [ "$DH_PAIR" = "true" ] && args+=(--pair)
+        [ "$DH_RENDER" = "true" ] && args+=(--render)
+        [ -n "$DH_BASELINE" ] && args+=(--baseline "$DH_BASELINE")
+        [ -n "$DH_BADGE" ] && args+=(--badge "$DH_BADGE")
+        [ "$DH_ALTERNATES" = "false" ] && args+=(--no-alternates)
+        if [ -n "$DH_SITEMAP" ]; then
+          args+=(--sitemap "$DH_SITEMAP" --limit "$DH_LIMIT")
+          [ -n "$DH_MATCH" ] && args+=(--match "$DH_MATCH")
+        fi
+        targets=()
+        while IFS= read -r t; do [ -n "$t" ] && targets+=("$t"); done < <(printf '%s\n' "$DH_TARGETS" | tr ' \t' '\n\n')
+        node "$GITHUB_ACTION_PATH/bin/dhad.js" "${targets[@]}" "${args[@]}"

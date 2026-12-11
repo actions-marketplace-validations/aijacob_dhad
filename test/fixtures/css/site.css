@@ -1,0 +1,14 @@
+/* Site styles, written for the English site first. */
+.site-header { display: flex; align-items: center; padding-left: 24px; }
+.site-header nav { margin-left: auto; }
+.site-header nav li { margin-right: 20px; }
+.logo { border-right: 1px solid #ddd; padding-right: 16px; }
+.btn { border-top-left-radius: 8px; border-bottom-left-radius: 8px; }
+.btn i { margin-left: 8px; }
+.badge { position: absolute; top: 12px; right: 12px; }
+.modal { position: fixed; left: 50%; transform: translateX(-50%); }
+.center { margin-left: auto; margin-right: auto; }
+.features ul { padding-left: 0; }
+@media (max-width: 640px) {
+  .site-header nav { left: 0; right: auto; }
+}

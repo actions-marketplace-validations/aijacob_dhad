@@ -128,7 +128,7 @@ async function fetchText(url, { timeout = 20000, accept = 'text/html,application
     const buf = Buffer.concat(chunks.map((c) => Buffer.from(c)));
     return { status: res.status, finalUrl: current, redirected: normUrl(current) !== normUrl(url), headers, body: decodeBody(buf, headers['content-type']) };
   } catch (e) {
-    throw new Error(e.name === 'AbortError' ? `timed out after ${timeout / 1000}s` : (e.cause?.code || e.cause?.message || e.message));
+    throw new Error(e.name === 'AbortError' ? `timed out after ${timeout / 1000}s` : (e.cause?.code || e.cause?.message || e.message), { cause: e });
   } finally {
     clearTimeout(t);
   }

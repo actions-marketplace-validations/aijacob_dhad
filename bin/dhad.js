@@ -105,7 +105,7 @@ async function loadConfig(o) {
   const file = o.config || (existsSync('dhad.config.json') ? 'dhad.config.json' : '');
   if (!file) return o;
   let cfg;
-  try { cfg = JSON.parse(await readFile(file, 'utf8')); } catch (e) { throw new Error(`could not read ${file}: ${e.message}`); }
+  try { cfg = JSON.parse(await readFile(file, 'utf8')); } catch (e) { throw new Error(`could not read ${file}: ${e.message}`, { cause: e }); }
   if (!cfg || typeof cfg !== 'object' || Array.isArray(cfg)) throw new Error(`${file} must hold a JSON object`);
   const list = (k) => {
     if (cfg[k] === undefined) return [];
@@ -225,7 +225,7 @@ async function cmdAudit(o) {
       for (const r of reports) { r.baseline = { known: r.findings.length, written: true }; r.findings = []; recount(r); }
     } else {
       let known;
-      try { known = new Set(JSON.parse(await readFile(o.baseline, 'utf8')).findings); } catch (e) { throw new Error(`could not read baseline ${o.baseline}: ${e.message}`); }
+      try { known = new Set(JSON.parse(await readFile(o.baseline, 'utf8')).findings); } catch (e) { throw new Error(`could not read baseline ${o.baseline}: ${e.message}`, { cause: e }); }
       for (const r of reports) applyBaseline(r, known);
     }
   }

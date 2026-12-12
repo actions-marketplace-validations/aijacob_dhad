@@ -1,5 +1,5 @@
 name: dhad Arabic and RTL check
-description: Checks Arabic and bilingual pages for RTL direction, mirroring, broken Arabic text, untranslated strings, hreflang and EN/AR drift.
+description: Checks Arabic and bilingual pages for RTL direction, broken Arabic text, untranslated strings and hreflang.
 author: Athul Iyju Jacob
 branding:
   icon: globe
